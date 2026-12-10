@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Ordinarios | COBAES 40</title>
+  <style>
+    :root {
+      --primario: #00593f;
+      --primario-oscuro: #003b2a;
+      --primario-suave: #ecfdf5;
+      --primario-borde: #a7f3d0;
+      --acento: #c59b27;
+      --exito: #047857;
+      --peligro: #b91c1c;
+      --texto: #1e293b;
+      --subtexto: #475569;
+      --borde: #cbd5e1;
+      --fondo: #f3f6f4;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: var(--fondo); color: var(--texto); padding: 20px 12px; }
+    .card {
+      max-width: 840px; margin: 0 auto; background: #ffffff; border-radius: 18px;
+      box-shadow: 0 12px 30px -5px rgba(0, 59, 42, 0.14); overflow: hidden; border: 1px solid #d1fae5;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primario-oscuro), var(--primario));
+      color: #fff; padding: 30px 24px; text-align: center; border-bottom: 5px solid var(--acento);
+    }
+    .header .badge-inst {
+      display: inline-block; background: rgba(197, 155, 39, 0.25); border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 8px; font-weight: 700; color: #fef3c7;
+    }
+    .header h1 { margin: 0; font-size: 1.6rem; font-weight: 800; }
+    .header p { margin: 6px 0 0; font-size: 0.94rem; color: #d1fae5; }
+
+    .btn-qr-top {
+      margin-top: 14px; background: rgba(255, 255, 255, 0.16); color: #ffffff;
+      border: 1.5px solid rgba(254, 243, 199, 0.75); padding: 7px 16px; border-radius: 99px;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-qr-top:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .qr-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      z-index: 999; align-items: center; justify-content: center; padding: 16px;
+    }
+    .qr-box {
+      background: #fff; border-radius: 16px; max-width: 340px; width: 100%; padding: 22px;
+      text-align: center; border-top: 5px solid var(--primario); box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+    }
+    .qr-box img {
+      width: 220px; height: 220px; margin: 12px auto; display: block;
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px;
+    }
+
+    .timer-strip {
+      background: #fefce8; color: #854d0e; padding: 12px 16px; text-align: center;
+      font-weight: 700; font-size: 0.92rem; border-bottom: 1px solid #fde047;
+    }
+    .timer-strip.cerrado { background: #fef2f2; color: var(--peligro); border-color: #fecaca; }
+
+    .body-pad { padding: 26px; }
+    .section-title {
+      font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.9px; color: var(--primario);
+      font-weight: 800; margin: 26px 0 14px; border-bottom: 2px solid #d1fae5; padding-bottom: 6px;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .grid-3 { display: grid; grid-template-columns: 1.2fr 0.8fr 1.2fr; gap: 14px; }
+    @media (max-width: 680px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+    select, input[type="text"] {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--borde); border-radius: 10px;
+      font-size: 0.95rem; background: #fff; transition: all 0.2s;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--primario); box-shadow: 0 0 0 3px rgba(0, 89, 63, 0.14); }
+
+    .calidad-banner {
+      margin-top: 18px; background: #fff1f2; border: 1.5px solid #fecdd3; border-left: 6px solid var(--peligro);
+      border-radius: 12px; padding: 15px 18px; color: #881337;
+    }
+    .calidad-banner strong { display: block; font-size: 0.96rem; margin-bottom: 6px; color: var(--peligro); }
+    .calidad-banner ul { margin: 0; padding-left: 18px; font-size: 0.87rem; line-height: 1.5; }
+
+    .guia-wrapper {
+      display: none; margin-top: 20px; border-radius: 16px; overflow: hidden;
+      border: 1.5px solid var(--primario-borde); background: #ffffff; box-shadow: 0 4px 14px rgba(0, 89, 63, 0.08);
+    }
+    .guia-banner {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5); padding: 18px 20px;
+      border-bottom: 1px solid var(--primario-borde); display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 12px;
+    }
+    .guia-banner.promedio {
+      background: linear-gradient(135deg, #fefce8, #fef08a); border-bottom-color: #fde047;
+    }
+    .guia-banner h3 { margin: 0; color: var(--primario-oscuro); font-size: 1.15rem; }
+    .guia-banner p { margin: 4px 0 0; font-size: 0.88rem; color: #065f46; }
+    .guia-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-info {
+      background: #ffffff; color: var(--primario); border: 1px solid #6ee7b7;
+      font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+    }
+    .pill-mod {
+      background: var(--primario); color: #fff; font-size: 0.76rem; font-weight: 700;
+      padding: 4px 11px; border-radius: 99px;
+    }
+    .pill-mod.promedio { background: #b45309; }
+
+    .reglas-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding: 14px 20px; background: #f8faf9; border-bottom: 1px solid #e2e8f0;
+    }
+    @media (max-width: 640px) { .reglas-grid { grid-template-columns: repeat(2, 1fr); } }
+    .regla-chip {
+      background: #fff; border: 1px solid #d1fae5; border-radius: 10px; padding: 8px 10px;
+      text-align: center; font-size: 0.78rem; color: #1e293b; font-weight: 600;
+    }
+    .regla-chip span { display: block; font-size: 1.15rem; margin-bottom: 2px; }
+
+    .bloques-list { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .bloque-card {
+      display: flex; align-items: flex-start; gap: 12px; padding: 14px;
+      border: 1.5px solid #e2e8f0; border-radius: 12px; background: #ffffff;
+      transition: all 0.2s; cursor: pointer;
+    }
+    .bloque-card:hover { border-color: #6ee7b7; background: #f8faf9; }
+    .bloque-card.hecho { background: #ecfdf5; border-color: #34d399; }
+    .bloque-card.hecho .bloque-texto { text-decoration: line-through; color: #64748b; }
+    .bloque-check {
+      width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primario); cursor: pointer; flex-shrink: 0;
+    }
+    .bloque-tags-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+    .bloque-tag {
+      display: inline-block; background: var(--primario); color: #fff; font-size: 0.73rem;
+      font-weight: 700; padding: 2px 9px; border-radius: 6px;
+    }
+    .bloque-momento {
+      display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      font-size: 0.73rem; font-weight: 700; padding: 2px 9px; border-radius: 6px;
+    }
+    .bloque-card.hecho .bloque-tag { background: var(--acento); color: #fff; }
+    .bloque-titulo { font-weight: 700; font-size: 0.95rem; color: #0f172a; margin-bottom: 3px; }
+    .bloque-texto { font-size: 0.88rem; color: #475569; line-height: 1.45; }
+
+    .rubrica-box { padding: 16px 20px; background: #f8faf9; border-top: 1px solid #d1fae5; }
+    .rubrica-title { font-size: 0.82rem; font-weight: 800; color: var(--primario); text-transform: uppercase; margin-bottom: 10px; }
+    .rubrica-bar { display: flex; height: 12px; border-radius: 99px; overflow: hidden; margin-bottom: 10px; background: #e2e8f0; }
+    .rubrica-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: #334155; font-weight: 600; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+
+    .upload-box {
+      margin-top: 10px; border: 2px dashed #6ee7b7; border-radius: 12px; padding: 22px 16px;
+      text-align: center; background: #f8faf9; cursor: pointer; transition: 0.2s;
+    }
+    .upload-box:hover { border-color: var(--primario); background: var(--primario-suave); }
+    .upload-box input { display: none; }
+
+    .gallery-toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; margin-top: 10px;
+    }
+    .btn-clear-all {
+      background: #fee2e2; color: var(--peligro); border: 1px solid #fecaca;
+      padding: 5px 11px; border-radius: 7px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+
+    .preview-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; margin-top: 14px;
+    }
+    .preview-item {
+      position: relative; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--borde);
+      aspect-ratio: 3/4; background: #003b2a; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btn-del-photo {
+      position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(185, 28, 28, 0.92); color: #fff; border: 1.5px solid #fff;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; line-height: 1; padding: 0;
+    }
+    .preview-controls {
+      position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0, 59, 42, 0.88);
+      color: #fff; display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 6px; font-size: 0.74rem; font-weight: 700;
+    }
+    .btn-move {
+      background: rgba(255,255,255,0.2); color: #fff; border: none; border-radius: 4px;
+      width: 22px; height: 20px; font-size: 0.7rem; cursor: pointer; padding: 0;
+    }
+    .btn-move:disabled { opacity: 0.25; cursor: default; }
+
+    .terms-box {
+      margin-top: 12px; background: #fefce8; border: 1.5px solid #fde047;
+      border-radius: 12px; padding: 16px; font-size: 0.88rem;
+    }
+    .terms-box h4 { margin: 0 0 8px; color: #854d0e; font-size: 0.95rem; }
+    .terms-box ol { margin: 0 0 12px; padding-left: 18px; color: #713f12; line-height: 1.5; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px; background: #fff; padding: 11px 12px;
+      border-radius: 8px; border: 1px solid #fde047; cursor: pointer;
+    }
+    .check-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primario); cursor: pointer; }
+    .check-row span { font-weight: 700; color: #1e293b; font-size: 0.88rem; }
+
+    .btn-submit {
+      margin-top: 20px; width: 100%; padding: 15px; background: var(--primario); color: #fff;
+      border: none; border-radius: 10px; font-size: 1.02rem; font-weight: 700; cursor: pointer;
+      transition: background 0.2s; border-bottom: 3px solid var(--acento);
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--primario-oscuro); }
+    .btn-submit:disabled { background: #94a3b8; border-bottom: none; cursor: not-allowed; }
+    .status-msg { margin-top: 12px; text-align: center; font-weight: 600; font-size: 0.92rem; color: var(--primario); }
+
+    .acuse-card { border: 2px solid var(--primario); border-radius: 14px; overflow: hidden; background: #ffffff; }
+    .acuse-top {
+      background: linear-gradient(135deg, var(--primario-oscuro), var(--primario));
+      color: #fff; padding: 20px; text-align: center; border-bottom: 4px solid var(--acento);
+    }
+    .acuse-top h2 { margin: 0; font-size: 1.35rem; }
+    .acuse-body { padding: 22px; }
+    .folio-box {
+      background: #ecfdf5; border: 1.5px dashed var(--primario); border-radius: 10px;
+      padding: 12px; text-align: center; margin-bottom: 16px;
+    }
+    .folio-box span { display: block; font-size: 0.78rem; color: var(--subtexto); text-transform: uppercase; }
+    .folio-box strong { font-size: 1.45rem; color: var(--primario); letter-spacing: 1px; }
+    .acuse-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .acuse-table td { padding: 9px 6px; border-bottom: 1px solid #e2e8f0; }
+    .acuse-table td:first-child { font-weight: 700; color: var(--subtexto); width: 40%; }
+    .alerta-captura {
+      margin-top: 14px; background: #fefce8; border: 1px solid #fde047; color: #854d0e;
+      padding: 10px; border-radius: 8px; font-size: 0.85rem; text-align: center; font-weight: 700;
+    }
+    .btn-print {
+      margin-top: 14px; width: 100%; padding: 12px; background: var(--primario-oscuro); color: #fff;
+      border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .timer-strip, .btn-print, .btn-qr-top { display: none; }
+      .card { box-shadow: none; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <div class="badge-inst">COBAES Plantel 40 • Concordia, Sinaloa</div>
+    <h1>Portal Oficial de Evaluación Ordinaria</h1>
+    <p>Profa. María Daniela Rojas Rodríguez | Recepción de Trabajos Manuscritos</p>
+    <button type="button" class="btn-qr-top" onclick="abrirQR()">📱 Ver Código QR del Portal</button>
+  </div>
+
+  <div id="timerBar" class="timer-strip">Calculando tiempo restante...</div>
+
+  <div class="body-pad" id="formSection">
+    <div class="section-title">1. Configura tu Asignatura, Grupo y Modalidad</div>
+    <div class="grid-3">
+      <div>
+        <label for="materia">Asignatura:</label>
+        <select id="materia">
+          <option value="">-- Elige materia --</option>
+          <option value="Humanidades">Pensamiento Filosófico y Humanidades I</option>
+          <option value="Introducción a la Administración">Introducción a la Administración</option>
+          <option value="Plan Financiero">Plan Financiero</option>
+          <option value="Plan de Mercadotecnia">Plan de Mercadotecnia</option>
+        </select>
+      </div>
+      <div>
+        <label for="grupo">Grupo:</label>
+        <select id="grupo" disabled>
+          <option value="">-- Grupo --</option>
+        </select>
+      </div>
+      <div>
+        <label for="modalidad">Modalidad de Entrega:</label>
+        <select id="modalidad">
+          <option value="">-- Elige modalidad --</option>
+          <option value="Acreditar">Ordinario para Acreditar (Pasar)</option>
+          <option value="Subir Promedio">Subir Calificación (Nivel Alto Rigor)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="calidad-banner">
+      <strong>🚫 CERO TRABAJOS "AL AVENTÓN" — REGLAS OBLIGATORIAS DE PRESENTACIÓN Y AVANCE:</strong>
+      <ul>
+        <li><strong>100% a puño y letra con presentación limpia:</strong> Usa tu letra más clara y bonita, colores para títulos/subtítulos, y traza <strong>con regla</strong> todas las tablas, gráficas, matrices y esquemas a página completa.</li>
+        <li><strong>Avance presencial en salón:</strong> Presenta tus avances en clase el <strong>Lunes 7 y Jueves 10 de diciembre</strong> para firma de revisión.</li>
+        <li><strong>Criterio de validez:</strong> En <em>Acreditación</em>, hojas rayoneadas o al aventón no acreditan. En <em>Subir Calificación</em>, si el trabajo está flojo o incompleto conservas tu calificación anterior.</li>
+      </ul>
+    </div>
+
+    <div id="guiaWrapper" class="guia-wrapper"></div>
+
+    <div class="section-title">2. Identificación del Estudiante</div>
+    <div>
+      <label for="nombre">Nombre Completo del Alumno (empezando por apellidos):</label>
+      <input type="text" id="nombre" placeholder="Ej. PÉREZ LÓPEZ ANA SOFÍA" />
+    </div>
+
+    <div class="section-title">3. Evidencia Fotográfica (5 a 20 hojas a mano)</div>
+    <div class="upload-box" onclick="document.getElementById('inputFotos').click()">
+      <strong>📸 Toca aquí para agregar las fotos de tu trabajo</strong>
+      <p style="margin:6px 0 0; font-size:0.85rem; color:var(--subtexto);">Puedes agregar fotos por partes, borrar repetidas (✕) o moverlas con ◀ ▶ para ordenar tus páginas.</p>
+      <input type="file" id="inputFotos" accept="image/*" multiple />
+    </div>
+
+    <div class="gallery-toolbar">
+      <div id="counterText" style="font-size:0.88rem; font-weight:700; color:var(--peligro);">
+        0 fotografías seleccionadas (Mínimo 5 / Máximo 20)
+      </div>
+      <button type="button" id="btnClearAll" class="btn-clear-all" style="display:none;" onclick="limpiarTodasFotos()">
+        🗑️ Vaciar todas
+      </button>
+    </div>
+
+    <div id="previewGrid" class="preview-grid"></div>
+
+    <div class="section-title">4. Compromiso de Calidad y Autenticidad</div>
+    <div class="terms-box">
+      <h4>Antes de firmar y enviar, acepta las siguientes condiciones obligatorias:</h4>
+      <ol>
+        <li><strong>Calidad y rigor cumplidos:</strong> Mi trabajo tiene <strong>letra totalmente legible</strong>, uso de <strong>colores</strong> y todos los <strong>esquemas, cuadros, gráficas y estados financieros están trazados con regla y a página completa</strong>.</li>
+        <li><strong>100% a puño y letra:</strong> Elaborado totalmente a mano (sin recortes impresos ni copias entre compañeros).</li>
+        <li><strong>Identificación en cada hoja:</strong> <strong>Todas las hojas</strong> tienen escrito con pluma mi <strong>nombre completo, grupo y modalidad</strong> en la parte superior antes de tomar la foto.</li>
+        <li><strong>Fotos nítidas y en orden:</strong> Las fotografías están bien iluminadas, sin cortes y ordenadas desde la portada hasta la conclusión.</li>
+      </ol>
+      <label class="check-row">
+        <input type="checkbox" id="chkCondiciones" />
+        <span>He leído y acepto todas las condiciones de calidad, esquemas con regla/colores y autoría; declaro que mi trabajo cumple con el nivel exigido.</span>
+      </label>
+    </div>
+
+    <button id="btnEnviar" class="btn-submit" disabled>Firmar y Enviar Trabajo Ordinario</button>
+    <div id="statusMsg" class="status-msg"></div>
+  </div>
+
+  <div class="body-pad" id="acuseSection" style="display:none;">
+    <div class="acuse-card">
+      <div class="acuse-top">
+        <h2>✅ Acuse Oficial de Entrega Ordinaria</h2>
+        <p style="margin:4px 0 0; font-size:0.88rem; opacity:0.95;">Comprobante generado automáticamente • Conservar para aclaraciones</p>
+      </div>
+      <div class="acuse-body">
+        <div class="folio-box">
+          <span>Folio Único de Registro</span>
+          <strong id="acuseFolio"></strong>
+        </div>
+        <table class="acuse-table">
+          <tr><td>Estudiante:</td><td id="acuseNombre"></td></tr>
+          <tr><td>Asignatura:</td><td id="acuseMateria"></td></tr>
+          <tr><td>Grupo y Modalidad:</td><td id="acuseGrupoMod"></td></tr>
+          <tr><td>Evidencias recibidas:</td><td id="acuseFotos"></td></tr>
+          <tr><td>Fecha y hora exacta:</td><td id="acuseFecha"></td></tr>
+          <tr><td>Compromiso firmado:</td><td style="color:var(--exito); font-weight:700;">✔ Aceptó criterios de calidad, esquemas con regla/colores, letra legible y autoría</td></tr>
+        </table>
+        <div class="alerta-captura">
+          📱 Tómale CAPTURA DE PANTALLA o descarga el PDF de este comprobante como tu respaldo oficial.
+        </div>
+        <button class="btn-print" onclick="window.print()">🖨️ Guardar PDF / Imprimir Comprobante</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CÓDIGO QR -->
+<div id="qrModal" class="qr-modal" onclick="cerrarQR()">
+  <div class="qr-box" onclick="event.stopPropagation()">
+    <h3 style="margin:0; color:var(--primario);">Acceso Rápido • COBAES 40</h3>
+    <p style="margin:6px 0 0; font-size:0.84rem; color:var(--subtexto);">Escanea con la cámara de tu celular para entrar al portal de ordinarios</p>
+    <img id="qrImg" src="" alt="Código QR del Portal" />
+    <div id="qrUrlText" style="font-size:0.74rem; color:var(--subtexto); word-break:break-all; margin-bottom:12px;"></div>
+    <button type="button" class="btn-print" style="margin-top:0;" onclick="cerrarQR()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  // ================= CONFIGURACIÓN OFICIAL =================
+  const SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT";
+  // Cierre oficial: Domingo 13 de diciembre de 2026 a las 11:59:59 PM (Hora Sinaloa UTC-7)
+  const FECHA_CIERRE = "2026-12-13T23:59:59-07:00";
+  const MIN_FOTOS = 5;
+  const MAX_FOTOS = 20;
+  // =========================================================
+
+  const GRUPOS_POR_MATERIA = {
+    "Humanidades": ["102"],
+    "Introducción a la Administración": ["301", "302"],
+    "Plan Financiero": ["501", "502"],
+    "Plan de Mercadotecnia": ["501", "502"]
+  };
+
+  const GUIAS_COMPLETAS = {
+    "Humanidades": {
+      "Acreditar": {
+        titulo: "Cuadernillo de Repaso: Filosofía, Preguntas y Diálogo",
+        subtitulo: "Modalidad Acreditación • Repaso completo de los temas vistos en los 2 parciales",
+        grupoTag: "Grupo 102",
+        extensionTag: "Mínimo 10 hojas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada a mano con colores", desc: "Portada limpia con margen, colores y buena letra: COBAES Plantel 40, nombre de la materia, tu nombre completo, grupo 102 y 'Modalidad: Acreditación'." },
+          { hojas: "Hojas 2 – 3", momento: "En clase Lunes 7", titulo: "Filósofos y cómo argumentar (Propósito 1)", desc: "1) Copia con regla y colores el Cuadro 1 de tu libro (Sócrates, Platón, Aristóteles, Descartes, Kant, Dewey, Arendt y Freire: idea aportada). 2) Mapa conceptual con colores explicando las 5 características de la filosofía y las 4 partes de un argumento (Tesis, Argumentos, Evidencias y Conclusión)." },
+          { hojas: "Hojas 4 – 5", momento: "En clase Lunes 7", titulo: "Tipos de preguntas y cualidades (Propósito 2)", desc: "1) Cuadro sinóptico con llaves y colores de los 7 tipos de preguntas filosóficas del libro con 2 ejemplos propios por cada tipo. 2) Ficha ilustrada a página completa con las 7 virtudes intelectuales (humildad, valor, empatía, integridad, perseverancia, confianza en la razón y autonomía)." },
+          { hojas: "Hojas 6 – 7", momento: "En clase Jueves 10", titulo: "Problemas filosóficos de la vida (Propósito 3)", desc: "1) Copia con regla y colores el Cuadro 4 de tu libro (problemas filosóficos y experimentos mentales como Barco de Teseo o Dilema del Tranvía). 2) Explica con tus palabras en media cuartilla cada uno de estos 4 temas: Realidad, Devenir (cambio), Libertad y Sentido de la vida." },
+          { hojas: "Hojas 8 – 9", momento: "En clase Jueves 10", titulo: "Conocimiento, Verdad y Posverdad (Propósito 4)", desc: "1) Tabla con regla comparando las 4 Teorías del Conocimiento (Racionalismo, Empirismo, Constructivismo, Escepticismo) y otra tabla con las 4 Teorías de la Verdad con 1 ejemplo cotidiano cada una. 2) Esquema con colores explicando qué es la Posverdad y sus 4 consecuencias." },
+          { hojas: "Hoja 10", momento: "Fin de semana", titulo: "Infografía del Diálogo y Conclusión (Propósito 5)", desc: "Dibuja una infografía grande (toda la hoja, con regla, dibujos y colores) con las 6 reglas para dialogar sin pelear (Figura 1 del libro). Abajo escribe media página de conclusión personal." }
+        ],
+        rubrica: [
+          { label: "Que esté completo (50%)", pct: 50, color: "#00593f" },
+          { label: "Esquemas con regla, colores y limpieza (30%)", pct: 30, color: "#c59b27" },
+          { label: "Letra clara y ortografía (20%)", pct: 20, color: "#059669" }
+        ]
+      },
+      "Subir Promedio": {
+        titulo: "Análisis Crítico, Investigación y Ensayo Filosófico",
+        subtitulo: "Modalidad Subir Calificación • Nivel Alto Rigor",
+        grupoTag: "Grupo 102",
+        extensionTag: "10 a 12 hojas completas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada Formal con Colores", desc: "Portada limpia con margen y colores: COBAES Plantel 40, materia, tu nombre completo, grupo 102 y 'Modalidad: Subir Calificación'." },
+          { hojas: "Hojas 2 – 4", momento: "En clase Lunes 7", titulo: "Detector de Noticias Falsas y Posverdad (Propósitos 1, 2 y 4)", desc: "Busca 2 noticias virales o publicaciones polémicas reales de redes sociales (cópialas a mano con fuente y fecha). Analízalas usando las 3 herramientas de James Lee Christian: 1) Aclara qué significan 4 palabras clave o engañosas; 2) Revisa qué pruebas reales tienen o si son mentira; 3) Descubre 3 ideas ocultas que dan por ciertas sin comprobar. Explica cómo opera aquí la posverdad." },
+          { hojas: "Hojas 5 – 7", momento: "Lunes 7 / Jueves 10", titulo: "Dilemas Filosóficos y Preguntas Válidas (Propósitos 2 y 3)", desc: "Elige 2 dilemas del Cuadro 4 (El Dilema del Tranvía, El Velo de la Ignorancia o La Habitación China). Haz un cuadro con regla comparando cómo responderían dos posturas opuestas (ej. Kant vs. Utilitarismo, o Platón vs. Foucault). Escribe 6 preguntas filosóficas propias y demuestra por qué sí son válidas según Sócrates, Kant y Wittgenstein." },
+          { hojas: "Hojas 8 – 9", momento: "En clase Jueves 10", titulo: "Cómo interpretamos la realidad (Propósito 4)", desc: "Elige una película, libro o hecho histórico importante y haz un esquema con regla y colores aplicando los 6 puntos de Gadamer del Cuadro 7 (Historicidad, Precomprensión, Círculo hermenéutico, Fusión de horizontes, Dialéctica y Lingüisticidad). Escribe 1 hoja completa explicando por qué dos personas pueden entender cosas distintas de esa obra." },
+          { hojas: "Hojas 10 – 12", momento: "Jueves 10 / Fin de semana", titulo: "Ensayo Filosófico Argumentado (Propósitos 1, 3 y 5)", desc: "Ensayo formal de 3 hojas completas sobre un debate actual (Inteligencia Artificial en la escuela o control de redes sociales) con subtítulos en color y 4 partes obligatorias: 1) Tu postura clara (Tesis); 2) 4 argumentos distintos (lógico, ético, de ejemplos reales y citando a un filósofo del libro); 3) Contraargumento de la postura contraria y refutación con razones; 4) Conclusión final." }
+        ],
+        rubrica: [
+          { label: "Profundidad de ideas, argumentos y uso del libro (65%)", pct: 65, color: "#b45309" },
+          { label: "Esquemas con regla y colores (15%)", pct: 15, color: "#00593f" },
+          { label: "Letra clara y ortografía (20%)", pct: 20, color: "#059669" }
+        ]
+      }
+    },
+
+    "Introducción a la Administración": {
+      "Acreditar": {
+        titulo: "Manual de Fundamentos y Proceso Administrativo",
+        subtitulo: "Modalidad Acreditación • Repaso de todo lo visto en los 2 parciales",
+        grupoTag: "Grupos 301 y 302",
+        extensionTag: "Mínimo 10 hojas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada a mano con colores", desc: "Portada limpia con margen y colores: COBAES Plantel 40, nombre de la materia, tu nombre completo, grupo (301 o 302) y 'Modalidad: Acreditación'." },
+          { hojas: "Hojas 2 – 3", momento: "En clase Lunes 7", titulo: "Qué es la Administración y sus principios", desc: "1) Define qué es la administración y haz un mapa conceptual con colores explicando cómo se relaciona con otras materias (matemáticas, derecho, psicología, economía, contabilidad). 2) Cuadro sinóptico con llaves explicando los principios básicos de la administración." },
+          { hojas: "Hojas 4 – 5", momento: "En clase Lunes 7", titulo: "Empresa, Medio Ambiente y Responsabilidad Social", desc: "1) Esquema a página completa clasificando los tipos de empresas (por tamaño, giro y capital) y sus áreas (finanzas, mercadotecnia, producción, recursos humanos). 2) Tabla con regla sobre administración y medio ambiente con 5 ejemplos de Responsabilidad Social Empresarial." },
+          { hojas: "Hojas 6 – 9", momento: "En clase Jueves 10", titulo: "Las 4 etapas del Proceso Administrativo", desc: "Esquema diferenciando fase mecánica y fase dinámica. Luego dedica 1 hoja completa a cada etapa explicando qué es y cuáles son sus elementos: Hoja 6 Planeación, Hoja 7 Organización, Hoja 8 Dirección y Hoja 9 Control." },
+          { hojas: "Hoja 10", momento: "Fin de semana", titulo: "Organigrama de un negocio local y Conclusión", desc: "Elige un negocio real de Concordia o Mazatlán, dibuja su organigrama usando regla, cuadritos derechos y colores, y escribe media página de conclusión personal." }
+        ],
+        rubrica: [
+          { label: "Que esté completo (50%)", pct: 50, color: "#00593f" },
+          { label: "Esquemas con regla, colores y limpieza (30%)", pct: 30, color: "#c59b27" },
+          { label: "Letra clara y ortografía (20%)", pct: 20, color: "#059669" }
+        ]
+      },
+      "Subir Promedio": {
+        titulo: "Consultoría y Plan Administrativo de un Negocio Real",
+        subtitulo: "Modalidad Subir Calificación • Nivel Alto Rigor",
+        grupoTag: "Grupos 301 y 302",
+        extensionTag: "10 a 12 hojas completas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada Formal con Colores", desc: "Portada limpia con margen y colores: COBAES Plantel 40, materia, tu nombre completo, grupo (301 o 302) y 'Modalidad: Subir Calificación'." },
+          { hojas: "Hojas 2 – 4", momento: "En clase Lunes 7", titulo: "Diagnóstico de una Empresa Real de Sinaloa", desc: "Elige una empresa real que exista en Sinaloa (anota giro, tamaño y tipo de capital). Explica a detalle: a) Cómo usa 4 materias auxiliares en su operación diaria (Derecho, Economía, Contabilidad y Psicología); b) Qué 4 factores externos del ambiente la afectan; c) Tabla con regla evaluando su Responsabilidad Social actual y 4 propuestas concretas de mejora." },
+          { hojas: "Hojas 5 – 7", momento: "Lunes 7 / Jueves 10", titulo: "Diseño de Planeación y Organización", desc: "Crea desde cero la estructura de un negocio nuevo: 1) Escribe Misión, Visión, 4 valores, 4 objetivos con números/fechas, 4 políticas y 4 reglas internas; 2) Dibuja con regla y colores un organigrama grande (toda la hoja) con mínimo 4 niveles jerárquicos y 8 puestos; 3) Describe qué hace y a quién le reporta cada uno de los 5 puestos principales." },
+          { hojas: "Hojas 8 – 10", momento: "En clase Jueves 10", titulo: "Solución a un Problema Real (Dirección y Control)", desc: "Resuelve este caso: 'Un negocio en Concordia bajó 30% sus ventas, los empleados renuncian seguido, dos encargados dan órdenes contradictorias y se pierde mercancía'. Plan de solución con: a) Dirección (tipo de liderazgo, motivación al personal y arreglo de comunicación); b) Control (tabla con regla con 4 metas de calidad, revisión antes, durante y después, y corrección si fallan)." },
+          { hojas: "Hojas 11 – 12", momento: "Fin de semana", titulo: "Conclusión Ejecutiva del Proceso Administrativo", desc: "Escribe 1.5 a 2 hojas explicando cómo se conectan las 4 etapas (Planeación, Organización, Dirección y Control) en tu caso y qué pasa cuando un dueño improvisa sin planear ni controlar." }
+        ],
+        rubrica: [
+          { label: "Solución realista y dominio de los temas (65%)", pct: 65, color: "#b45309" },
+          { label: "Organigrama y tablas con regla y colores (15%)", pct: 15, color: "#00593f" },
+          { label: "Letra clara y redacción (20%)", pct: 20, color: "#059669" }
+        ]
+      }
+    },
+
+    "Plan Financiero": {
+      "Acreditar": {
+        titulo: "Cuaderno de Finanzas, Costos y Razones Financieras",
+        subtitulo: "Modalidad Acreditación • Temas 01 al 07 del libro (sin ROI ni Punto de Equilibrio)",
+        grupoTag: "Grupos 501 y 502",
+        extensionTag: "Mínimo 10 hojas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada a mano con colores", desc: "Portada limpia con margen y colores: COBAES Plantel 40, nombre de la materia, tu nombre completo, grupo (501 o 502) y 'Modalidad: Acreditación'." },
+          { hojas: "Hojas 2 – 3", momento: "En clase Lunes 7", titulo: "Qué son las Finanzas y dónde se aplican (Temas 01 y 02)", desc: "1) Mapa conceptual con colores explicando qué son las finanzas, sus normas básicas y por qué son importantes. 2) Cuadro sinóptico explicando las funciones financieras y sus áreas (finanzas personales, de empresas y públicas) con 2 ejemplos cada una." },
+          { hojas: "Hojas 4 – 5", momento: "En clase Lunes 7", titulo: "Inversión y formas de conseguir dinero (Temas 03 y 04)", desc: "1) Esquema explicando la diferencia entre Inversión Fija, Inversión Diferida y Capital de Trabajo (pon 5 ejemplos de cada una). 2) Tabla con regla comparando los tipos de financiamiento (dinero propio, préstamos bancarios, proveedores, apoyos) con ventajas y desventajas." },
+          { hojas: "Hojas 6 – 7", momento: "En clase Jueves 10", titulo: "Costos Fijos y Costos Variables (Tema 05)", desc: "Explica la diferencia entre costo fijo y costo variable. Inventa un negocio de comida o servicios, anota 15 gastos reales, acomódalos en una tabla con regla (Fijos vs. Variables) con precios reales y suma a mano el Costo Total del mes y cuánto cuesta hacer 1 producto." },
+          { hojas: "Hojas 8 – 10", momento: "Jueves 10 / Fin de semana", titulo: "Fórmulas financieras y ejercicios resueltos (Temas 06 y 07)", desc: "1) Formulario en cuadros con regla y colores con las fórmulas de Razones Financieras (liquidez, endeudamiento y rentabilidad) y Margen de Utilidad. 2) Resuelve paso a paso (con operaciones escritas a mano) 2 ejercicios de margen de ganancia y escribe tu conclusión final." }
+        ],
+        rubrica: [
+          { label: "Cuentas bien hechas y conceptos completos (50%)", pct: 50, color: "#00593f" },
+          { label: "Tablas con regla y colores (30%)", pct: 30, color: "#c59b27" },
+          { label: "Letra y números claros (20%)", pct: 20, color: "#059669" }
+        ]
+      },
+      "Subir Promedio": {
+        titulo: "Estudio de Inversión, Costos y Salud Financiera",
+        subtitulo: "Modalidad Subir Calificación • Nivel Alto Rigor (Temas 01 al 07)",
+        grupoTag: "Grupos 501 y 502",
+        extensionTag: "10 a 12 hojas completas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada Formal con Colores", desc: "Portada limpia con margen y colores: COBAES Plantel 40, materia, tu nombre completo, grupo (501 o 502) y 'Modalidad: Subir Calificación'." },
+          { hojas: "Hojas 2 – 4", momento: "En clase Lunes 7", titulo: "Presupuesto de Inversión y Financiamiento (Temas 01 al 04)", desc: "Para un negocio real en Sinaloa, haz con regla y colores: 1) Presupuesto completo de Inversión Total dividido en Inversión Fija (mínimo 8 cosas con precios reales), Inversión Diferida (mínimo 4 permisos/trámites) y Capital de Trabajo para 2 meses; 2) Tabla comparando 3 formas de conseguir el dinero (ahorro propio, préstamo bancario y apoyo) calculando cuánto cuesta cada opción y cuál conviene más." },
+          { hojas: "Hojas 5 – 7", momento: "Lunes 7 / Jueves 10", titulo: "Cálculo de Costos, Ganancias y Simulación (Temas 05 y 07)", desc: "Tabla con regla con mínimo 8 costos fijos y 8 costos variables mensuales. Calcula paso a paso (poniendo sumas, restas y divisiones): Costo Fijo Total, Costo Variable unitario, Costo Total unitario, Precio de Venta, Ganancia Bruta, Ganancia Neta y Porcentaje de Margen de Utilidad. Simulación: ¿en cuánto queda tu ganancia si suben 18% los costos variables y bajan 10% las ventas?" },
+          { hojas: "Hojas 8 – 10", momento: "En clase Jueves 10", titulo: "Diagnóstico con 8 Razones Financieras (Tema 06)", desc: "Dibuja con regla un Balance General y Estado de Resultados comercial (Caja/Bancos, Inventarios, Equipo, Deudas corto/largo plazo, Capital, Ventas, Costo de Ventas y Gastos). Calcula con fórmula, sustitución y resultado: 1) Liquidez; 2) Prueba Ácida; 3) Capital Neto de Trabajo; 4) Endeudamiento; 5) Apalancamiento; 6) Margen Neto; 7) ROA y 8) ROE. Explica debajo de cada una si la empresa está bien o en peligro." },
+          { hojas: "Hojas 11 – 12", momento: "Fin de semana", titulo: "Reporte Final para Tomar Decisiones", desc: "Escribe 1.5 a 2 hojas dando tu diagnóstico final como asesor financiero: explica si esa empresa puede pagar sus deudas, si deja buena ganancia y qué 4 decisiones debe tomar el dueño según los números calculados." }
+        ],
+        rubrica: [
+          { label: "Cuentas exactas y buena explicación de resultados (65%)", pct: 65, color: "#b45309" },
+          { label: "Tablas y estados financieros con regla/colores (15%)", pct: 15, color: "#00593f" },
+          { label: "Orden y letra clara (20%)", pct: 20, color: "#059669" }
+        ]
+      }
+    },
+
+    "Plan de Mercadotecnia": {
+      "Acreditar": {
+        titulo: "Cuaderno de Mercadotecnia y Estudio de Mercado",
+        subtitulo: "Modalidad Acreditación • Temas 01 al 05 del libro (sin Posicionamiento ni Gantt)",
+        grupoTag: "Grupos 501 y 502",
+        extensionTag: "Mínimo 10 hojas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada a mano con colores", desc: "Portada limpia con margen y colores: COBAES Plantel 40, nombre de la materia, tu nombre completo, grupo (501 o 502) y 'Modalidad: Acreditación'." },
+          { hojas: "Hojas 2 – 3", momento: "En clase Lunes 7", titulo: "Partes de un Plan de Mercadotecnia (Tema 01)", desc: "Mapa conceptual grande con colores y conectores claros explicando qué es un plan de mercadotecnia, para qué sirve en un negocio y qué contiene cada una de sus partes." },
+          { hojas: "Hojas 4 – 5", momento: "En clase Lunes 7", titulo: "Misión, Visión y Valores (Tema 02)", desc: "1) Tabla con regla explicando qué es Misión, Visión y Valores y qué preguntas responde cada una. 2) Inventa o elige un negocio de tu comunidad y escríbele a mano su Misión, su Visión y 5 Valores bien explicados." },
+          { hojas: "Hojas 6 – 7", momento: "En clase Jueves 10", titulo: "Microentorno y Macroentorno (Tema 03)", desc: "Cuadro comparativo o infografía a dos columnas (con regla y colores) explicando qué factores están en el Microentorno (clientes, proveedores, competencia) y cuáles en el Macroentorno (economía, clima, leyes, cultura), con un ejemplo real de cómo afecta cada uno." },
+          { hojas: "Hojas 8 – 9", momento: "En clase Jueves 10", titulo: "Estudio de Mercado y Encuesta (Tema 04)", desc: "1) Dibuja un diagrama de flujo con flechas derechas y colores mostrando los pasos para hacer un estudio de mercado. 2) Redacta a mano una encuesta de 10 preguntas bien hechas para conocer qué le gusta y qué compraría tu cliente ideal." },
+          { hojas: "Hoja 10", momento: "Fin de semana", titulo: "Metas, Objetivos SMART y Conclusión (Tema 05)", desc: "Tabla explicando la diferencia entre meta y objetivo, esquema de qué significan las letras SMART, escribe 3 objetivos usando esa regla y cierra con tu conclusión personal." }
+        ],
+        rubrica: [
+          { label: "Que esté completo (50%)", pct: 50, color: "#00593f" },
+          { label: "Esquemas con regla, colores y limpieza (30%)", pct: 30, color: "#c59b27" },
+          { label: "Letra clara y buena ortografía (20%)", pct: 20, color: "#059669" }
+        ]
+      },
+      "Subir Promedio": {
+        titulo: "Auditoría de Marca, Entorno y Estudio de Mercado Real",
+        subtitulo: "Modalidad Subir Calificación • Nivel Alto Rigor (Temas 01 al 05)",
+        grupoTag: "Grupos 501 y 502",
+        extensionTag: "10 a 12 hojas completas a mano",
+        bloques: [
+          { hojas: "Hoja 1", momento: "Casa / Lunes 7", titulo: "Portada Formal con Colores", desc: "Portada limpia con margen y colores: COBAES Plantel 40, materia, tu nombre completo, grupo (501 o 502) y 'Modalidad: Subir Calificación'." },
+          { hojas: "Hojas 2 – 4", momento: "En clase Lunes 7", titulo: "Revisión y Mejora de Misión, Visión y Valores (Temas 01 y 02)", desc: "Investiga y copia textualmente la Misión, Visión y Valores reales de 2 empresas (una de Sinaloa y una marca nacional famosa). Haz una tabla con regla evaluando si cumplen 6 puntos clave (qué hacen, a quién venden, ventaja diferencial, futuro, valores y claridad). Señala qué les falla y redáctales una propuesta mejorada de Misión, Visión y 6 Valores." },
+          { hojas: "Hojas 5 – 6", momento: "Lunes 7 / Jueves 10", titulo: "Tabla de Riesgos y Oportunidades del Entorno (Tema 03)", desc: "Para un giro comercial de tu región, haz una tabla con regla y colores analizando 5 factores del Microentorno y 5 del Macroentorno con datos reales de hoy. Marca si cada uno es Oportunidad o Amenaza, ponle nivel de impacto (Alto, Medio o Bajo), explica cómo afecta las ventas y qué estrategia usarías." },
+          { hojas: "Hojas 7 – 10", momento: "En clase Jueves 10", titulo: "Encuesta Real, Tabulación y Gráficas a Mano (Tema 04)", desc: "1) Define quién es tu cliente ideal (edad, zona, ingresos, gustos y hábitos); 2) Redacta un cuestionario de 10 preguntas bien estructuradas explicando qué dato mide cada una; 3) Aplica esa encuesta a 8 personas reales, haz a mano una tabla con regla contando respuestas y sacando porcentajes, dibuja con regla y colores 3 gráficas de barras o pastel y escribe tus conclusiones." },
+          { hojas: "Hojas 11 – 12", momento: "Fin de semana", titulo: "Plan de Metas y Objetivos SMART (Tema 05)", desc: "Escribe 3 metas comerciales y saca de ellas 6 objetivos escritos con regla SMART (poniendo números exactos, porcentaje de aumento, producto, canal de venta y fecha límite). Agrega una tabla con regla explicando cómo vas a medir cada mes si esos objetivos se están cumpliendo." }
+        ],
+        rubrica: [
+          { label: "Encuesta real, gráficas bien hechas y análisis completo (65%)", pct: 65, color: "#b45309" },
+          { label: "Tablas con regla y colores (15%)", pct: 15, color: "#00593f" },
+          { label: "Letra clara y redacción (20%)", pct: 20, color: "#059669" }
+        ]
+      }
+    }
+  };
+
+  const selMateria = document.getElementById("materia");
+  const selGrupo = document.getElementById("grupo");
+  const selModalidad = document.getElementById("modalidad");
+  const guiaWrapper = document.getElementById("guiaWrapper");
+  const inputNombre = document.getElementById("nombre");
+  const inputFotos = document.getElementById("inputFotos");
+  const previewGrid = document.getElementById("previewGrid");
+  const counterText = document.getElementById("counterText");
+  const btnClearAll = document.getElementById("btnClearAll");
+  const chkCondiciones = document.getElementById("chkCondiciones");
+  const btnEnviar = document.getElementById("btnEnviar");
+  const statusMsg = document.getElementById("statusMsg");
+
+  let fotosComprimidas = [];
+  let tiempoAgotado = false;
+
+  function abrirQR() {
+    const urlActual = window.location.href.split('#')[0];
+    document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=" + encodeURIComponent(urlActual);
+    document.getElementById("qrUrlText").textContent = urlActual;
+    document.getElementById("qrModal").style.display = "flex";
+  }
+
+  function cerrarQR() {
+    document.getElementById("qrModal").style.display = "none";
+  }
+
+  function actualizarReloj() {
+    const diff = new Date(FECHA_CIERRE).getTime() - new Date().getTime();
+    const bar = document.getElementById("timerBar");
+    if (diff <= 0) {
+      tiempoAgotado = true;
+      bar.textContent = "⛔ PLAZO FINALIZADO (Cerró el 13 de diciembre a las 11:59 PM)";
+      bar.classList.add("cerrado");
+      btnEnviar.disabled = true;
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    bar.textContent = `⏳ Cierre: Domingo 13 de dic. (11:59 PM) • Quedan ${d}d ${h}h ${m}m ${s}s`;
+  }
+  setInterval(actualizarReloj, 1000);
+  actualizarReloj();
+
+  selMateria.addEventListener("change", () => {
+    const mat = selMateria.value;
+    selGrupo.innerHTML = '<option value="">-- Grupo --</option>';
+    if (!mat) {
+      selGrupo.disabled = true;
+      guiaWrapper.style.display = "none";
+      validar();
+      return;
+    }
+    GRUPOS_POR_MATERIA[mat].forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = `Grupo ${g}`;
+      selGrupo.appendChild(opt);
+    });
+    selGrupo.disabled = false;
+    actualizarGuia();
+    validar();
+  });
+
+  selModalidad.addEventListener("change", () => {
+    actualizarGuia();
+    validar();
+  });
+
+  function actualizarGuia() {
+    const mat = selMateria.value;
+    const mod = selModalidad.value;
+    if (!mat || !mod) {
+      guiaWrapper.style.display = "none";
+      return;
+    }
+    const g = GUIAS_COMPLETAS[mat][mod];
+    const storageKey = `prog_${mat}_${mod}`;
+    const savedProgress = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    const esPromedio = mod === "Subir Promedio";
+
+    const bloquesHTML = g.bloques.map((b, idx) => {
+      const checked = savedProgress.includes(idx);
+      return `
+        <div class="bloque-card ${checked ? 'hecho' : ''}" onclick="toggleBloque('${storageKey}', ${idx}, this)">
+          <input type="checkbox" class="bloque-check" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleBloque('${storageKey}', ${idx}, this.parentElement)" />
+          <div>
+            <div class="bloque-tags-row">
+              <span class="bloque-tag">${b.hojas}</span>
+              <span class="bloque-momento">📅 ${b.momento}</span>
+            </div>
+            <div class="bloque-titulo">${b.titulo}</div>
+            <div class="bloque-texto">${b.desc}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const barHTML = g.rubrica.map(r => `<div style="width:${r.pct}%; background:${r.color};"></div>`).join("");
+    const legendHTML = g.rubrica.map(r => `<span><i class="dot" style="background:${r.color};"></i>${r.label}</span>`).join("");
+
+    guiaWrapper.innerHTML = `
+      <div class="guia-banner ${esPromedio ? 'promedio' : ''}">
+        <div>
+          <h3>📘 ${g.titulo}</h3>
+          <p>${g.subtitulo}</p>
+        </div>
+        <div class="guia-badges">
+          <span class="pill-mod ${esPromedio ? 'promedio' : ''}">${esPromedio ? 'SUBIR CALIFICACIÓN' : 'ACREDITACIÓN'}</span>
+          <span class="pill-info">${g.grupoTag}</span>
+          <span class="pill-info">${g.extensionTag}</span>
+        </div>
+      </div>
+
+      <div class="reglas-grid">
+        <div class="regla-chip"><span>🎨</span>Con colores</div>
+        <div class="regla-chip"><span>✍️</span>Letra impecable</div>
+        <div class="regla-chip"><span>📏</span>Esquemas con regla</div>
+        <div class="regla-chip"><span>🏷️</span>Nombre en c/hoja</div>
+      </div>
+
+      <div class="bloques-list">
+        <div style="font-size:0.8rem; color:var(--subtexto); font-weight:600;">
+          💡 Marca cada bloque conforme vayas terminando tus hojas (tu avance se guarda en este teléfono/computadora):
+        </div>
+        ${bloquesHTML}
+      </div>
+
+      <div class="rubrica-box">
+        <div class="rubrica-title">¿Qué se va a calificar?</div>
+        <div class="rubrica-bar">${barHTML}</div>
+        <div class="rubrica-legend">${legendHTML}</div>
+      </div>
+    `;
+    guiaWrapper.style.display = "block";
+  }
+
+  window.toggleBloque = function(storageKey, idx, cardEl) {
+    let saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    const chk = cardEl.querySelector("input");
+    if (saved.includes(idx)) {
+      saved = saved.filter(i => i !== idx);
+      cardEl.classList.remove("hecho");
+      chk.checked = false;
+    } else {
+      saved.push(idx);
+      cardEl.classList.add("hecho");
+      chk.checked = true;
+    }
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+  };
+
+  [selGrupo, inputNombre, chkCondiciones].forEach(el => {
+    el.addEventListener("input", validar);
+    el.addEventListener("change", validar);
+  });
+
+  function comprimirImagen(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_W = 1280;
+          let w = img.width, h = img.height;
+          if (w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  inputFotos.addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    statusMsg.textContent = "Procesando y optimizando fotografías...";
+    for (let i = 0; i < files.length; i++) {
+      if (fotosComprimidas.length >= MAX_FOTOS) {
+        statusMsg.textContent = `⚠️ Límite alcanzado: máximo ${MAX_FOTOS} fotografías.`;
+        break;
+      }
+      const dataUrl = await comprimirImagen(files[i]);
+      fotosComprimidas.push(dataUrl);
+    }
+    if (fotosComprimidas.length < MAX_FOTOS) statusMsg.textContent = "";
+    inputFotos.value = "";
+    renderGaleria();
+  });
+
+  function renderGaleria() {
+    previewGrid.innerHTML = "";
+    const n = fotosComprimidas.length;
+
+    fotosComprimidas.forEach((dataUrl, idx) => {
+      const div = document.createElement("div");
+      div.className = "preview-item";
+      div.innerHTML = `
+        <img src="${dataUrl}" alt="Página ${idx + 1}" />
+        <button type="button" class="btn-del-photo" title="Eliminar foto" onclick="eliminarFoto(${idx})">✕</button>
+        <div class="preview-controls">
+          <button type="button" class="btn-move" onclick="moverFoto(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>◀</button>
+          <span>Pág. ${idx + 1}</span>
+          <button type="button" class="btn-move" onclick="moverFoto(${idx}, 1)" ${idx === n - 1 ? "disabled" : ""}>▶</button>
+        </div>
+      `;
+      previewGrid.appendChild(div);
+    });
+
+    counterText.textContent = `${n} fotografía(s) lista(s) (Mínimo ${MIN_FOTOS} / Máximo ${MAX_FOTOS})`;
+    counterText.style.color = (n >= MIN_FOTOS && n <= MAX_FOTOS) ? "var(--exito)" : "var(--peligro)";
+    btnClearAll.style.display = n > 0 ? "inline-block" : "none";
+    validar();
+  }
+
+  window.eliminarFoto = function(idx) {
+    fotosComprimidas.splice(idx, 1);
+    statusMsg.textContent = "";
+    renderGaleria();
+  };
+
+  window.moverFoto = function(idx, dir) {
+    const nuevoIdx = idx + dir;
+    if (nuevoIdx < 0 || nuevoIdx >= fotosComprimidas.length) return;
+    const temp = fotosComprimidas[idx];
+    fotosComprimidas[idx] = fotosComprimidas[nuevoIdx];
+    fotosComprimidas[nuevoIdx] = temp;
+    renderGaleria();
+  };
+
+  window.limpiarTodasFotos = function() {
+    fotosComprimidas = [];
+    statusMsg.textContent = "";
+    renderGaleria();
+  };
+
+  function validar() {
+    const ok = !tiempoAgotado &&
+               selMateria.value !== "" &&
+               selGrupo.value !== "" &&
+               selModalidad.value !== "" &&
+               inputNombre.value.trim().length >= 6 &&
+               fotosComprimidas.length >= MIN_FOTOS &&
+               fotosComprimidas.length <= MAX_FOTOS &&
+               chkCondiciones.checked;
+    btnEnviar.disabled = !ok;
+  }
+
+  btnEnviar.addEventListener("click", async () => {
+    btnEnviar.disabled = true;
+    statusMsg.textContent = "⏳ Registrando entrega y generando acuse oficial, espera un momento...";
+
+    const payload = {
+      materia: selMateria.value,
+      grupo: selGrupo.value,
+      modalidad: selModalidad.value,
+      nombre: inputNombre.value.trim(),
+      aceptoCondiciones: chkCondiciones.checked,
+      fotos: fotosComprimidas
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      const json = await res.json();
+
+      if (json.status === "ok") {
+        document.getElementById("formSection").style.display = "none";
+        document.getElementById("acuseFolio").textContent = json.folio;
+        document.getElementById("acuseNombre").textContent = payload.nombre.toUpperCase();
+        document.getElementById("acuseMateria").textContent = payload.materia;
+        document.getElementById("acuseGrupoMod").textContent = `Grupo ${payload.grupo} • ${payload.modalidad.toUpperCase()}`;
+        document.getElementById("acuseFotos").textContent = `${json.totalFotos} fotografías anexadas`;
+        document.getElementById("acuseFecha").textContent = json.fecha;
+        document.getElementById("acuseSection").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        statusMsg.textContent = "❌ " + json.message;
+        btnEnviar.disabled = false;
+      }
+    } catch (err) {
+      statusMsg.textContent = "❌ Error de red al enviar. Intenta nuevamente.";
+      btnEnviar.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
