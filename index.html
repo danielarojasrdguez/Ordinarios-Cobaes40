@@ -252,7 +252,7 @@
 <div class="card">
   <div class="header">
     <div class="badge-inst">COBAES Plantel 40 • Concordia, Sinaloa</div>
-    <h1>Portal Oficial de Evaluación Ordinaria</h1>
+    <h1>Portal de Evaluación Ordinaria</h1>
     <p>Profa. María Daniela Rojas Rodríguez | Recepción de Trabajos Manuscritos</p>
     <button type="button" class="btn-qr-top" onclick="abrirQR()">📱 Ver Código QR del Portal</button>
   </div>
@@ -345,7 +345,7 @@
   <div class="body-pad" id="acuseSection" style="display:none;">
     <div class="acuse-card">
       <div class="acuse-top">
-        <h2>✅ Acuse Oficial de Entrega Ordinaria</h2>
+        <h2>✅ Acuse de Entrega de Ordinario</h2>
         <p style="margin:4px 0 0; font-size:0.88rem; opacity:0.95;">Comprobante generado automáticamente • Conservar para aclaraciones</p>
       </div>
       <div class="acuse-body">
@@ -362,7 +362,7 @@
           <tr><td>Compromiso firmado:</td><td style="color:var(--exito); font-weight:700;">✔ Aceptó criterios de calidad, esquemas con regla/colores, letra legible y autoría</td></tr>
         </table>
         <div class="alerta-captura">
-          📱 Tómale CAPTURA DE PANTALLA o descarga el PDF de este comprobante como tu respaldo oficial.
+          📱 Tómale CAPTURA DE PANTALLA o descarga el PDF de este comprobante como tu respaldo.
         </div>
         <button class="btn-print" onclick="window.print()">🖨️ Guardar PDF / Imprimir Comprobante</button>
       </div>
@@ -814,7 +814,7 @@
 
   btnEnviar.addEventListener("click", async () => {
     btnEnviar.disabled = true;
-    statusMsg.textContent = "⏳ Registrando entrega y generando acuse oficial, espera un momento...";
+    statusMsg.textContent = "⏳ Registrando entrega y generando acuse, espera un momento...";
 
     const payload = {
       materia: selMateria.value,
